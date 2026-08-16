@@ -119,7 +119,7 @@ func (c *Collector) barrier(id, target int) {
 	if target == heap.Nil {
 		return
 	}
-	if c.IsOld(id) && c.IsOld(target) {
+	if c.IsOld(id) && c.IsYoung(target) {
 		if !c.remembered[id] {
 			c.barrierHits++
 		}
