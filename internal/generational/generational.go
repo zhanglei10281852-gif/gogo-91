@@ -112,14 +112,15 @@ func (c *Collector) Store(id, field, target int) error {
 }
 
 // barrier records an old object that has been made to point into the young
-// generation. It is deliberately unconditional about the direction it cares
-// about: old holding young is the case a minor trace cannot discover on its own.
+// generation. The cross-generation case is old holding young: that is the edge a
+// minor trace cannot discover on its own, because it never visits old objects.
+// An old-to-old store, a young holder, and a nil target all stay out of the set.
 func (c *Collector) barrier(id, target int) {
 	c.barrierChecks++
 	if target == heap.Nil {
 		return
 	}
-	if c.IsOld(id) && c.IsOld(target) {
+	if c.IsOld(id) && c.IsYoung(target) {
 		if !c.remembered[id] {
 			c.barrierHits++
 		}
